@@ -1,0 +1,39 @@
+#!/bin/bash
+# ============================================================
+# Deployment Script
+# ITC5205 Assignment 2 - Rabi Adhikari
+# ============================================================
+# This script deploys the Lambda function code to AWS
+
+FUNCTION_NAME="yolo-detection-function"
+REGION="ap-southeast-2"
+
+echo "=========================================="
+echo " Deploying Lambda Function"
+echo "=========================================="
+
+# Step 1: Zip the Lambda function
+echo "[1/3] Packaging Lambda function..."
+cd code/
+zip -r ../deploy/lambda_function.zip lambda_function.py
+cd ..
+
+# Step 2: Update Lambda function code
+echo "[2/3] Uploading to AWS Lambda..."
+aws lambda update-function-code \
+    --function-name $FUNCTION_NAME \
+    --zip-file fileb://deploy/lambda_function.zip \
+    --region $REGION
+
+# Step 3: Verify deployment
+echo "[3/3] Verifying deployment..."
+aws lambda get-function \
+    --function-name $FUNCTION_NAME \
+    --region $REGION \
+    --query 'Configuration.[FunctionName,Runtime,MemorySize,Timeout]'
+
+echo ""
+echo "=========================================="
+echo " Deployment Complete!"
+echo " API URL: https://0rmxvnem98.execute-api.ap-southeast-2.amazonaws.com/detect"
+echo "=========================================="
